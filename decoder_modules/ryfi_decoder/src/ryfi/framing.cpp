@@ -59,7 +59,7 @@ namespace ryfi {
         syncRots[ROT_180_DEG] = ~SYNC_WORD;
         
         // For 90 and 270 its the quadrature and its complement
-        uint64_t quad;
+        uint64_t quad = 0;
         for (int i = 62; i >= 0; i -= 2) {
             // Get the symbol
             uint8_t sym = (SYNC_WORD >> i) & 0b11;
@@ -112,12 +112,11 @@ namespace ryfi {
                 shift = (shift << 2) | sym;
 
                 // Find the rotation starting with the last known one
-                for (int i = 0; i < 4; i++) {
+                for (int r = 0; r < 4; r++) {
                     // Get the test rotation
-                    int testRot = (knownRot+i) & 0b11;
+                    int testRot = (knownRot + r) & 0b11;
 
                     // Check if the hamming distance is close enough
-                    int dist;
                     if (distance(shift, syncRots[testRot]) < 6) {
                         // Save the new rotation
                         knownRot = testRot;
@@ -126,6 +125,7 @@ namespace ryfi {
                         symRot = symRots[knownRot];
                         recv = 8168; // TODO: Don't hardcode!
                         outCount = 0;
+                        break;
                     }
                 }
             }
